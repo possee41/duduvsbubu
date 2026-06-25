@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dudu vs Bubu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="overlay-page">
+  <button class="audio-unlock" id="audioUnlock" type="button">Activar audio</button>
+
+  <main class="overlay">
+    <section class="scoreboard" aria-label="Marcador">
+      <div class="status-pill" id="statusText">ESPERANDO INICIO</div>
+      <h1>DUDU vs BUBU</h1>
+
+      <div class="score-row">
+        <div class="score-team dudu">
+          <span id="puntosDudu">0</span>
+          <strong>DUDU</strong>
+        </div>
+
+        <div class="battle-bar" aria-hidden="true">
+          <div class="bar-side bar-dudu">
+            <span id="progressDudu"></span>
+          </div>
+          <div class="bar-core">VS</div>
+          <div class="bar-side bar-bubu">
+            <span id="progressBubu"></span>
+          </div>
+        </div>
+
+        <div class="score-team bubu">
+          <strong>BUBU</strong>
+          <span id="puntosBubu">0</span>
+        </div>
+      </div>
+
+      <div class="timer" id="timer">01:00</div>
+      <div class="winner-banner" id="winnerBanner" hidden></div>
+    </section>
+
+    <section class="teams" aria-label="Equipos">
+      <article class="team-panel team-dudu">
+        <header>
+          <h2>DUDU</h2>
+          <span>Equipo azul</span>
+        </header>
+        <div id="equipoDudu" class="grid"></div>
+      </article>
+
+      <section class="battlefield" aria-label="Batalla de florcitas">
+        <div class="field-label dudu-label">DUDU</div>
+        <div class="field-label bubu-label">BUBU</div>
+        <div class="battle-lane" id="battleLane"></div>
+      </section>
+
+      <article class="team-panel team-bubu">
+        <header>
+          <h2>BUBU</h2>
+          <span>Equipo rojo</span>
+        </header>
+        <div id="equipoBubu" class="grid"></div>
+      </article>
+    </section>
+
+    <section class="last-player">
+      <span>Ultimo jugador</span>
+      <strong id="lastPlayer">Todavia no hay jugadores</strong>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

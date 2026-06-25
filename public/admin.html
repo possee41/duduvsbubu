@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Control - Dudu vs Bubu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div>
+        <span class="eyebrow">Panel de control</span>
+        <h1>Dudu vs Bubu</h1>
+      </div>
+      <div class="admin-status" id="adminStatus">ESPERANDO INICIO</div>
+    </header>
+
+    <section class="admin-grid">
+      <article class="control-panel">
+        <h2>Partida</h2>
+
+        <label class="field">
+          <span>Duracion</span>
+          <select id="durationSelect">
+            <option value="30">30 segundos</option>
+            <option value="60" selected>1 minuto</option>
+            <option value="180">3 minutos</option>
+            <option value="300">5 minutos</option>
+            <option value="600">10 minutos</option>
+            <option value="900">15 minutos</option>
+            <option value="1800">30 minutos</option>
+            <option value="3600">1 hora</option>
+            <option value="7200">2 horas</option>
+            <option value="10800">3 horas</option>
+            <option value="14400">4 horas</option>
+            <option value="18000">5 horas</option>
+          </select>
+        </label>
+
+        <div class="button-grid">
+          <button class="primary" id="startButton" type="button">Iniciar</button>
+          <button id="pauseButton" type="button">Pausar</button>
+          <button id="resetButton" type="button">Reiniciar</button>
+          <button class="danger" id="finishButton" type="button">Finalizar</button>
+        </div>
+      </article>
+
+      <article class="control-panel">
+        <h2>Estado en vivo</h2>
+        <dl class="state-list">
+          <div>
+            <dt>Tiempo</dt>
+            <dd id="adminTimer">01:00</dd>
+          </div>
+          <div>
+            <dt>DUDU</dt>
+            <dd id="adminDudu">0</dd>
+          </div>
+          <div>
+            <dt>BUBU</dt>
+            <dd id="adminBubu">0</dd>
+          </div>
+          <div>
+            <dt>Ganador</dt>
+            <dd id="adminWinner">-</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="control-panel">
+        <h2>Musica</h2>
+
+        <div class="button-grid">
+          <button class="primary" id="musicOnButton" type="button">Activar musica</button>
+          <button id="musicOffButton" type="button">Detener musica</button>
+        </div>
+
+        <label class="field compact-field">
+          <span>Volumen</span>
+          <input id="musicVolume" type="range" min="0" max="100" value="35">
+        </label>
+      </article>
+
+      <article class="control-panel">
+        <h2>Efectos</h2>
+
+        <div class="button-grid">
+          <button id="testDuduAttack" type="button">Ataque DUDU</button>
+          <button id="testBubuAttack" type="button">Ataque BUBU</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const durationSelect = document.getElementById("durationSelect");
+    const adminStatus = document.getElementById("adminStatus");
+    const adminTimer = document.getElementById("adminTimer");
+    const adminDudu = document.getElementById("adminDudu");
+    const adminBubu = document.getElementById("adminBubu");
+    const adminWinner = document.getElementById("adminWinner");
+    const startButton = document.getElementById("startButton");
+    const pauseButton = document.getElementById("pauseButton");
+    const resetButton = document.getElementById("resetButton");
+    const finishButton = document.getElementById("finishButton");
+    const musicOnButton = document.getElementById("musicOnButton");
+    const musicOffButton = document.getElementById("musicOffButton");
+    const musicVolume = document.getElementById("musicVolume");
+    const testDuduAttack = document.getElementById("testDuduAttack");
+    const testBubuAttack = document.getElementById("testBubuAttack");
+
+    function formatTime(totalSeconds) {
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      if (hours > 0) {
+        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function statusLabel(status) {
+      if (status === "playing") return "JUGANDO";
+      if (status === "paused") return "PAUSADO";
+      if (status === "finished") return "FINALIZADO";
+      return "ESPERANDO INICIO";
+    }
+
+    function winnerLabel(winner) {
+      if (winner === "dudu") return "DUDU";
+      if (winner === "bubu") return "BUBU";
+      if (winner === "empate") return "Empate";
+      return "-";
+    }
+
+    function selectedDuration() {
+      return Number(durationSelect.value);
+    }
+
+    startButton.addEventListener("click", () => {
+      socket.emit("startGame", { duration: selectedDuration() });
+    });
+
+    pauseButton.addEventListener("click", () => {
+      socket.emit("pauseGame");
+    });
+
+    resetButton.addEventListener("click", () => {
+      socket.emit("resetGame", { duration: selectedDuration() });
+    });
+
+    finishButton.addEventListener("click", () => {
+      socket.emit("finishGame");
+    });
+
+    musicOnButton.addEventListener("click", () => {
+      socket.emit("musicSettings", {
+        enabled: true,
+        volume: Number(musicVolume.value) / 100,
+      });
+    });
+
+    musicOffButton.addEventListener("click", () => {
+      socket.emit("musicSettings", { enabled: false });
+    });
+
+    musicVolume.addEventListener("input", () => {
+      socket.emit("musicSettings", {
+        volume: Number(musicVolume.value) / 100,
+      });
+    });
+
+    testDuduAttack.addEventListener("click", () => {
+      socket.emit("testBattleEffect", { team: "dudu" });
+    });
+
+    testBubuAttack.addEventListener("click", () => {
+      socket.emit("testBattleEffect", { team: "bubu" });
+    });
+
+    socket.on("gameState", (state) => {
+      adminStatus.textContent = statusLabel(state.status);
+      adminTimer.textContent = formatTime(state.remaining);
+      adminDudu.textContent = state.scores.dudu;
+      adminBubu.textContent = state.scores.bubu;
+      adminWinner.textContent = winnerLabel(state.winner);
+
+      durationSelect.value = String(state.duration);
+      musicVolume.value = String(Math.round((state.music?.volume ?? 0.35) * 100));
+      musicOnButton.disabled = state.music?.enabled === true;
+      musicOffButton.disabled = state.music?.enabled !== true;
+      startButton.disabled = state.status === "playing" || state.status === "finished";
+      pauseButton.disabled = state.status !== "playing";
+      finishButton.disabled = state.status === "finished" || state.status === "waiting";
+    });
+  </script>
+</body>
+</html>
